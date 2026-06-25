@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo SQLi</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+        nav {
+            background: #111;
+            border-bottom: 1px solid #00ff88;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        nav h1 { color: #00ff88; font-size: 1.3rem; }
+        nav a {
+            color: #aaa;
+            text-decoration: none;
+            margin-left: 20px;
+            transition: color 0.3s;
+        }
+        nav a:hover { color: #00ff88; }
+        .container { max-width: 900px; margin: 0 auto; padding: 40px 20px; }
+        h2 { color: #00ff88; margin-bottom: 10px; }
+        p { color: #888; margin-bottom: 30px; }
+        .demo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        .box {
+            background: #111;
+            border-radius: 12px;
+            padding: 25px;
+        }
+        .box.vulnerable { border: 1px solid #ff4444; }
+        .box.secure { border: 1px solid #00ff88; }
+        .box h3 { margin-bottom: 8px; font-size: 1rem; }
+        .box.vulnerable h3 { color: #ff4444; }
+        .box.secure h3 { color: #00ff88; }
+        .box p { font-size: 0.85rem; margin-bottom: 15px; color: #666; }
+        input {
+            width: 100%;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 10px;
+            color: #e0e0e0;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        input:focus { outline: none; border-color: #00ff88; }
+        .cap-input {
+            background: #1a1a1a;
+            border: 1px solid #ff9900;
+            border-radius: 8px;
+            padding: 10px;
+            color: #ff9900;
+            width: 100%;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        button {
+            width: 100%;
+            border: none;
+            border-radius: 8px;
+            padding: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: opacity 0.3s;
+        }
+        button:hover { opacity: 0.85; }
+        .btn-red { background: #ff4444; color: #fff; }
+        .btn-green { background: #00ff88; color: #000; }
+        .result {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            white-space: pre-wrap;
+            display: none;
+            font-family: monospace;
+        }
+        .result.success { background: #0a2a1a; border: 1px solid #00ff88; color: #00ff88; }
+        .result.error { background: #2a0a0a; border: 1px solid #ff4444; color: #ff4444; }
+        .result.warning { background: #2a1a00; border: 1px solid #ff9900; color: #ff9900; }
+        .payloads {
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        .payloads h3 { color: #ff9900; margin-bottom: 15px; }
+        .payload-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .payload-btn {
+            background: #1a1a1a;
+            border: 1px solid #ff9900;
+            color: #ff9900;
+            border-radius: 6px;
+            padding: 6px 14px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            width: auto;
+            transition: background 0.3s;
+        }
+        .payload-btn:hover { background: #2a1a00; }
+        .info-box {
+            background: #0a1a2a;
+            border: 1px solid #0088ff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        .info-box h3 { color: #0088ff; margin-bottom: 10px; }
+        .info-box p { color: #668; font-size: 0.85rem; margin: 0; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <h1>🛡️ SQL Injection Detector</h1>
+    <div>
+        <a href="/">Home</a>
+        <a href="/demo">Demo SQLi</a>
+        <a href="/logs">Attack Logs</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h2>⚔️ Demo SQL Injection</h2>
+    <p>Comparez le comportement d'un système vulnérable vs un système protégé face aux mêmes attaques.</p>
+
+    <div class="info-box">
+        <h3>🗝️ Capability Code requis pour la route vulnérable</h3>
+        <p>La route vulnérable nécessite le header <strong>X-Capability-Code</strong>. Entrez votre code ci-dessous pour débloquer la démo.</p>
+    </div>
+
+    <div style="margin-bottom: 20px;">
+        <label style="color:#ff9900; font-size:0.9rem;">Capability Code :</label>
+        <input class="cap-input" type="text" id="cap-code" placeholder="Ex: CODEALPHA-SECURE-2024">
+    </div>
+
+    <!-- Payloads rapides -->
+    <div class="payloads">
+        <h3>⚡ Payloads SQLi à tester</h3>
+        <div class="payload-list">
+            <button class="payload-btn" onclick="fillPayload(`' OR '1'='1`)">OR 1=1</button>
+            <button class="payload-btn" onclick="fillPayload(`admin'--`)">admin'--</button>
+            <button class="payload-btn" onclick="fillPayload(`' UNION SELECT * FROM users--`)">UNION SELECT</button>
+            <button class="payload-btn" onclick="fillPayload(`'; DROP TABLE users--`)">DROP TABLE</button>
+            <button class="payload-btn" onclick="fillPayload(`' OR 'x'='x`)">OR x=x</button>
+            <button class="payload-btn" onclick="fillPayload(`1=1`)">1=1</button>
+        </div>
+    </div>
+
+    <div class="demo-grid">
+        <!-- Vulnérable -->
+        <div class="box vulnerable">
+            <h3>❌ Système Vulnérable</h3>
+            <p>Concaténation directe — SQLi possible</p>
+            <input type="text" id="vuln-username" placeholder="Username (essaie un payload)">
+            <input type="password" id="vuln-password" placeholder="Password">
+            <button class="btn-red" onclick="loginVulnerable()">Tenter l'injection</button>
+            <div class="result" id="vuln-result"></div>
+        </div>
+
+        <!-- Sécurisé -->
+        <div class="box secure">
+            <h3>✅ Système Sécurisé</h3>
+            <p>Double layer — SQLi bloquée</p>
+            <input type="text" id="sec-username" placeholder="Username (essaie un payload)">
+            <input type="password" id="sec-password" placeholder="Password">
+            <button class="btn-green" onclick="loginSecure()">Tester la protection</button>
+            <div class="result" id="sec-result"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function fillPayload(payload) {
+        document.getElementById('vuln-username').value = payload;
+        document.getElementById('sec-username').value = payload;
+    }
+
+    async function loginVulnerable() {
+        const username = document.getElementById('vuln-username').value;
+        const password = document.getElementById('vuln-password').value;
+        const capCode = document.getElementById('cap-code').value;
+
+        const res = await fetch('/api/login/vulnerable', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Capability-Code': capCode
+            },
+            body: JSON.stringify({username, password})
+        });
+        const data = await res.json();
+        const el = document.getElementById('vuln-result');
+        el.style.display = 'block';
+        el.className = 'result ' + (res.status === 403 ? 'error' : 'warning');
+        el.textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function loginSecure() {
+        const username = document.getElementById('sec-username').value;
+        const password = document.getElementById('sec-password').value;
+
+        const res = await fetch('/api/login/secure', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({username, password})
+        });
+        const data = await res.json();
+        const el = document.getElementById('sec-result');
+        el.style.display = 'block';
+        el.className = 'result ' + (data.success ? 'success' : 'error');
+        el.textContent = JSON.stringify(data, null, 2);
+    }
+</script>
+
+</body>
+</html>

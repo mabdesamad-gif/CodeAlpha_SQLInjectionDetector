@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Injection Detector</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+        nav {
+            background: #111;
+            border-bottom: 1px solid #00ff88;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        nav h1 { color: #00ff88; font-size: 1.3rem; }
+        nav a {
+            color: #aaa;
+            text-decoration: none;
+            margin-left: 20px;
+            transition: color 0.3s;
+        }
+        nav a:hover { color: #00ff88; }
+        .hero {
+            text-align: center;
+            padding: 80px 20px 40px;
+        }
+        .hero h2 {
+            font-size: 2.5rem;
+            color: #00ff88;
+            margin-bottom: 15px;
+        }
+        .hero p {
+            color: #888;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+        .cards {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            padding: 0 40px 60px;
+        }
+        .card {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 12px;
+            padding: 30px;
+            width: 300px;
+            transition: border-color 0.3s;
+        }
+        .card:hover { border-color: #00ff88; }
+        .card .icon { font-size: 2.5rem; margin-bottom: 15px; }
+        .card h3 { color: #00ff88; margin-bottom: 10px; }
+        .card p { color: #888; font-size: 0.9rem; line-height: 1.6; }
+        .forms {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            padding: 0 40px 60px;
+        }
+        .form-box {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 12px;
+            padding: 30px;
+            width: 350px;
+        }
+        .form-box h3 {
+            color: #00ff88;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+        input {
+            width: 100%;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 12px;
+            color: #e0e0e0;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+        input:focus { outline: none; border-color: #00ff88; }
+        button {
+            width: 100%;
+            background: #00ff88;
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            padding: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background 0.3s;
+        }
+        button:hover { background: #00cc6a; }
+        .result {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            display: none;
+        }
+        .result.success { background: #0a2a1a; border: 1px solid #00ff88; color: #00ff88; }
+        .result.error { background: #2a0a0a; border: 1px solid #ff4444; color: #ff4444; }
+        .section-title {
+            text-align: center;
+            color: #00ff88;
+            font-size: 1.5rem;
+            margin: 40px 0 20px;
+        }
+        .encrypt-box {
+            max-width: 600px;
+            margin: 0 auto 60px;
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 12px;
+            padding: 30px;
+        }
+        .encrypt-box h3 { color: #00ff88; margin-bottom: 20px; }
+        .badge {
+            display: inline-block;
+            background: #0a2a1a;
+            color: #00ff88;
+            border: 1px solid #00ff88;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.8rem;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <h1>🛡️ SQL Injection Detector</h1>
+    <div>
+        <a href="/">Home</a>
+        <a href="/demo">Demo SQLi</a>
+        <a href="/logs">Attack Logs</a>
+    </div>
+</nav>
+
+<div class="hero">
+    <h2>Double-Layer Security System</h2>
+    <p>Système de détection et prévention des injections SQL avec chiffrement AES-256</p>
+</div>
+
+<div class="cards">
+    <div class="card">
+        <div class="icon">🔐</div>
+        <h3>Layer 1 — Parameterized Queries</h3>
+        <p>Toutes les requêtes SQL utilisent des paramètres typés — l'injection est structurellement impossible.</p>
+    </div>
+    <div class="card">
+        <div class="icon">🧠</div>
+        <h3>Layer 2 — Pattern Detection + AES-256</h3>
+        <p>Détection des patterns SQLi connus + chiffrement AES-256 de toutes les données sensibles en base.</p>
+    </div>
+    <div class="card">
+        <div class="icon">🗝️</div>
+        <h3>Capability Code</h3>
+        <p>Les routes sensibles nécessitent un code d'accès spécial — sans lui, accès 403 refusé.</p>
+    </div>
+</div>
+
+<h2 class="section-title">Tester le système</h2>
+
+<div class="forms">
+    <!-- Register -->
+    <div class="form-box">
+        <h3>📝 Register</h3>
+        <span class="badge">✅ Sécurisé — AES-256</span>
+        <input type="text" id="reg-username" placeholder="Username">
+        <input type="email" id="reg-email" placeholder="Email">
+        <input type="password" id="reg-password" placeholder="Password">
+        <button onclick="register()">Créer le compte</button>
+        <div class="result" id="reg-result"></div>
+    </div>
+
+    <!-- Login Sécurisé -->
+    <div class="form-box">
+        <h3>🔒 Login Sécurisé</h3>
+        <span class="badge">✅ Layer 1 + Layer 2</span>
+        <input type="text" id="sec-username" placeholder="Username">
+        <input type="password" id="sec-password" placeholder="Password">
+        <button onclick="loginSecure()">Se connecter</button>
+        <div class="result" id="sec-result"></div>
+    </div>
+</div>
+
+<!-- AES Demo -->
+<h2 class="section-title">🔑 Demo AES-256 Encryption</h2>
+<div class="encrypt-box">
+    <h3>Chiffrer un texte</h3>
+    <input type="text" id="enc-text" placeholder="Texte à chiffrer...">
+    <button onclick="encryptText()">Chiffrer en AES-256</button>
+    <div class="result" id="enc-result"></div>
+</div>
+
+<script>
+    async function register() {
+        const username = document.getElementById('reg-username').value;
+        const email = document.getElementById('reg-email').value;
+        const password = document.getElementById('reg-password').value;
+        const res = await fetch('/api/register', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({username, email, password})
+        });
+        const data = await res.json();
+        showResult('reg-result', data.success, JSON.stringify(data, null, 2));
+    }
+
+    async function loginSecure() {
+        const username = document.getElementById('sec-username').value;
+        const password = document.getElementById('sec-password').value;
+        const res = await fetch('/api/login/secure', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({username, password})
+        });
+        const data = await res.json();
+        showResult('sec-result', data.success, JSON.stringify(data, null, 2));
+    }
+
+    async function encryptText() {
+        const text = document.getElementById('enc-text').value;
+        const res = await fetch('/api/encrypt', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({text})
+        });
+        const data = await res.json();
+        showResult('enc-result', true, JSON.stringify(data, null, 2));
+    }
+
+    function showResult(id, success, message) {
+        const el = document.getElementById(id);
+        el.style.display = 'block';
+        el.className = 'result ' + (success ? 'success' : 'error');
+        el.textContent = message;
+    }
+</script>
+
+</body>
+</html>
