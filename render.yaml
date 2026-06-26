@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: sql-injection-detector
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        sync: false
+      - key: AES_KEY
+        sync: false
+      - key: CAPABILITY_CODE
+        sync: false
